@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>KFC — Fast Food Product Analytics</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="data.js" defer></script>
+    <script src="brand-page.js" defer></script>
+  </head>
+  <body data-brand="kfc">
+    <!-- NAV -->
+    <header class="navbar">
+      <div class="navbar__inner">
+        <a href="index.html" class="navbar__logo">FFPA<span class="navbar__dot">.</span></a>
+        <nav class="navbar__links">
+          <a href="index.html">首页</a>
+          <a href="index.html#products">商品</a>
+          <a href="index.html#analytics">图表</a>
+        </nav>
+      </div>
+    </header>
+
+    <!-- BRAND PAGE -->
+    <section class="section brand-page">
+      <div class="section__inner">
+        <a href="index.html" class="brand-page__back">← 返回首页</a>
+        <h1 class="brand-page__title">
+          <span class="brand-card__dot brand-card__dot--kfc" style="width:14px;height:14px;top:-2px;"></span>
+          <span id="brandTitle">KFC</span>
+        </h1>
+        <p class="brand-page__count" id="brandCount">7 件商品</p>
+
+        <!-- Filters -->
+        <div class="filters">
+          <div class="filter">
+            <label for="brandFilterNew">商品类型</label>
+            <select id="brandFilterNew">
+              <option value="all">All Products</option>
+              <option value="new">New Products Only</option>
+            </select>
+          </div>
+          <div class="filter">
+            <label for="brandFilterCategory">品类</label>
+            <select id="brandFilterCategory">
+              <option value="">全部品类</option>
+            </select>
+          </div>
+          <div class="filter">
+            <label for="brandFilterPriceMin">价格 ¥</label>
+            <div class="filter__price-range">
+              <input type="number" id="brandFilterPriceMin" placeholder="最低" min="0" />
+              <span class="filter__price-sep">—</span>
+              <input type="number" id="brandFilterPriceMax" placeholder="最高" min="0" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Product Grid -->
+        <div class="section__header">
+          <span class="section__count" id="brandProductCount">7 件商品</span>
+        </div>
+        <div class="product-grid" id="brandProductGrid"></div>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+      <div class="footer__inner">
+        <p class="footer__text">Fast Food Product Analytics · 纯前端数据看板 · 仅用于学习与演示</p>
+      </div>
+    </footer>
+  </body>
+</html>

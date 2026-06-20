@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Fast Food Product Analytics</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="data.js" defer></script>
+    <script src="script.js" defer></script>
+  </head>
+  <body>
+    <!-- ==============================
+     NAVIGATION
+    =============================== -->
+    <header class="navbar">
+      <div class="navbar__inner">
+        <a href="#" class="navbar__logo">FFPA<span class="navbar__dot">.</span></a>
+        <nav class="navbar__links">
+          <a href="#hero">首页</a>
+          <a href="#products">商品</a>
+          <a href="analytics.html">图表</a>
+        </nav>
+      </div>
+    </header>
+
+    <!-- ==============================
+     HERO
+    =============================== -->
+    <section id="hero" class="hero">
+      <div class="hero__inner">
+        <p class="hero__kicker">Fast Food Product Analytics</p>
+        <h1 class="hero__title">
+          快餐商品数据<br />分析平台
+        </h1>
+        <p class="hero__desc">
+          深入分析 McDonald’s、KFC 与 Burger King 三大快餐品牌的商品结构、价格分布、
+          热量与蛋白质含量，以及实时促销策略。透过数据看板一目了然。
+        </p>
+        <div class="hero__stats">
+          <div class="hero__stat">
+            <span class="hero__stat-value" id="heroBrands">3</span>
+            <span class="hero__stat-label">品牌</span>
+          </div>
+          <div class="hero__stat">
+            <span class="hero__stat-value" id="heroProducts">24</span>
+            <span class="hero__stat-label">商品</span>
+          </div>
+          <div class="hero__stat">
+            <span class="hero__stat-value" id="heroCategories">5</span>
+            <span class="hero__stat-label">品类</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==============================
+     BRAND OVERVIEW CARDS
+    =============================== -->
+    <section id="brands" class="section">
+      <div class="section__inner">
+        <h2 class="section__title">品牌概览</h2>
+        <div class="brand-grid" id="brandGrid">
+          <!-- dynamically filled by script.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==============================
+     LATEST PRODUCT UPDATES
+    =============================== -->
+    <section id="latest" class="section">
+      <div class="section__inner">
+        <div class="section__header">
+          <h2 class="section__title">Latest Product Updates</h2>
+          <span class="section__count" id="latestCount">6 件新品</span>
+        </div>
+        <p class="section__subtitle">
+          Recently added products across all brands — 演示数据，非官方精确数据
+        </p>
+        <div class="latest-grid" id="latestGrid">
+          <!-- dynamically filled by script.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==============================
+     PRODUCTS SECTION
+    =============================== -->
+    <section id="products" class="section">
+      <div class="section__inner">
+        <div class="section__header">
+          <h2 class="section__title">商品目录</h2>
+          <span class="section__count" id="productCount">24 件商品</span>
+        </div>
+
+        <!-- Filters -->
+        <div class="filters" id="filterBar">
+          <div class="filter">
+            <label for="filterBrand">品牌</label>
+            <select id="filterBrand">
+              <option value="">全部品牌</option>
+            </select>
+          </div>
+          <div class="filter">
+            <label for="filterCategory">品类</label>
+            <select id="filterCategory">
+              <option value="">全部品类</option>
+            </select>
+          </div>
+          <div class="filter">
+            <label for="filterPriceMin">价格 ¥</label>
+            <div class="filter__price-range">
+              <input
+                type="number"
+                id="filterPriceMin"
+                placeholder="最低"
+                min="0"
+              />
+              <span class="filter__price-sep">—</span>
+              <input
+                type="number"
+                id="filterPriceMax"
+                placeholder="最高"
+                min="0"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- Product Cards Grid -->
+        <div class="product-grid" id="productGrid">
+          <!-- dynamically filled by script.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==============================
+     FOOTER
+    =============================== -->
+    <footer class="footer">
+      <div class="footer__inner">
+        <p class="footer__text">
+          Fast Food Product Analytics · 纯前端数据看板 · 仅用于学习与演示
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>
