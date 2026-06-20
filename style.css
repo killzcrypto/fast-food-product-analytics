@@ -133,12 +133,61 @@ a {
 
 /* ── Hero ─────────────────────────────────────────────── */
 .hero {
-  padding: 80px 24px 64px;
+  position: relative;
+  min-height: 95vh;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  background: var(--color-bg);
+}
+
+/* Background image layer */
+.hero__bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-image: url("assets/hero-family.jpg");
+  background-size: cover;
+  background-position: center 30%;
+  background-repeat: no-repeat;
+  will-change: opacity, transform;
+  transition: opacity 0.15s linear;
+}
+
+/* Left-to-right white gradient overlay — keeps text readable */
+.hero__overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(
+    to right,
+    rgba(250, 250, 249, 0.95) 0%,
+    rgba(250, 250, 249, 0.8) 40%,
+    rgba(250, 250, 249, 0.45) 70%,
+    rgba(250, 250, 249, 0.15) 100%
+  );
+  pointer-events: none;
+}
+
+/* Bottom fade → blends into next section */
+.hero__fade {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 120px;
+  z-index: 2;
+  background: linear-gradient(to bottom, transparent, var(--color-bg));
+  pointer-events: none;
 }
 
 .hero__inner {
+  position: relative;
+  z-index: 3;
   max-width: var(--max-width);
   margin: 0 auto;
+  padding: 0 24px;
+  width: 100%;
 }
 
 .hero__kicker {
@@ -800,10 +849,6 @@ a {
 
   .navbar__links a {
     font-size: 0.75rem;
-  }
-
-  .hero {
-    padding: 48px 16px 40px;
   }
 
   .hero__title {

@@ -10,6 +10,7 @@ document.addEventListener("DOMContentLoaded", () => {
   renderLatestProducts();
   renderProductCards(products);
   updateHeroStats();
+  initHeroParallax();
 });
 
 // ── Filter state ──────────────────────────────────────────
@@ -254,6 +255,23 @@ function formatDate(dateStr) {
   const mm = String(d.getMonth() + 1).padStart(2, "0");
   const dd = String(d.getDate()).padStart(2, "0");
   return `${yyyy}-${mm}-${dd}`;
+}
+
+// ── Hero parallax scroll effect ─────────────────────────
+function initHeroParallax() {
+  const heroBg = document.getElementById("heroBg");
+  if (!heroBg) return;
+
+  window.addEventListener("scroll", () => {
+    const scrollY = window.scrollY;
+    const heroHeight = heroBg.parentElement.offsetHeight;
+    const progress = Math.min(scrollY / heroHeight, 1);
+
+    // Fade: opacity goes from 1 → 0.3 as user scrolls down
+    heroBg.style.opacity = 1 - progress * 0.7;
+    // Move up slightly
+    heroBg.style.transform = `translateY(${scrollY * 0.25}px)`;
+  }, { passive: true });
 }
 
 // ── Brand name to URL slug ──────────────────────────────
