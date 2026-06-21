@@ -1,0 +1,14 @@
+{
+  "name": "fast-food-product-analytics",
+  "version": "1.0.0",
+  "description": "Fast Food Product Analytics - 快餐商品数据看板",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.0",
+    "dotenv": "^16.4.5",
+    "node-fetch": "^2.7.0"
+  }
+}

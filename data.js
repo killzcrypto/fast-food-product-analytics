@@ -748,3 +748,8 @@ const categories = [...new Set(products.map((p) => p.category))];
 const newestProducts = [...products]
   .sort((a, b) => new Date(b.releaseDate) - new Date(a.releaseDate))
   .slice(0, 6);
+
+// ── Node.js module exports (for server.js) ─────────────────
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = { products, brands, categories, newestProducts };
+}

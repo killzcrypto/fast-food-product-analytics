@@ -62,8 +62,112 @@
             </p>
           </div>
         </div>
+
+        <!-- AI 商品推荐助手 -->
+        <div class="ai-recommend" style="margin-top: 48px;">
+          <div class="ai-recommend__card">
+            <div class="ai-recommend__header">
+              <span class="ai-recommend__icon">🤖</span>
+              <h2 class="ai-recommend__title">AI 商品推荐助手</h2>
+            </div>
+            <p class="ai-recommend__desc">
+              告诉我你的口味、预算或需求，AI 将根据现有商品数据为你精准推荐。例如："我想吃低热量高蛋白的汉堡" 或 "推荐麦当劳促销商品"。
+            </p>
+            <div class="ai-recommend__input-row">
+              <input
+                type="text"
+                id="aiQuestion"
+                class="ai-recommend__input"
+                placeholder="输入你的需求，例如：推荐高蛋白低热量的汉堡..."
+                autocomplete="off"
+              />
+              <button id="aiAskBtn" class="ai-recommend__btn">问 AI</button>
+            </div>
+            <div id="aiResult" class="ai-recommend__result" style="display:none;">
+              <div class="ai-recommend__result-header">
+                <span class="ai-recommend__result-label">AI 推荐结果</span>
+              </div>
+              <div id="aiResultContent" class="ai-recommend__result-content"></div>
+            </div>
+            <div id="aiLoading" class="ai-recommend__loading" style="display:none;">
+              <span class="ai-recommend__loading-spinner"></span>
+              AI 正在分析商品数据...
+            </div>
+          </div>
+        </div>
       </div>
     </section>
+
+    <!-- AI Script -->
+    <script>
+      (function () {
+        const input = document.getElementById("aiQuestion");
+        const btn = document.getElementById("aiAskBtn");
+        const resultContainer = document.getElementById("aiResult");
+        const resultContent = document.getElementById("aiResultContent");
+        const loadingEl = document.getElementById("aiLoading");
+
+        function showLoading() {
+          resultContainer.style.display = "none";
+          loadingEl.style.display = "flex";
+        }
+
+        function cleanMarkdown(text) {
+          return text
+            .replace(/\*\*/g, "")
+            .replace(/^[ \t]*#+\s*/gm, "")
+            .replace(/^[ \t]*-\s+/gm, "")
+            .trim();
+        }
+
+        function showResult(text) {
+          loadingEl.style.display = "none";
+          resultContainer.style.display = "block";
+          resultContent.textContent = cleanMarkdown(text);
+        }
+
+        function showError(msg) {
+          loadingEl.style.display = "none";
+          resultContainer.style.display = "block";
+          resultContent.innerHTML =
+            '<span style="color:var(--color-highlight);">' +
+            msg.replace(/</g, "<").replace(/>/g, ">") +
+            "</span>";
+        }
+
+        async function askAI() {
+          const question = input.value.trim();
+          if (!question) {
+            alert("请输入你的需求或问题。");
+            return;
+          }
+
+          showLoading();
+
+          try {
+            const resp = await fetch("/api/recommend", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ question }),
+            });
+
+            const data = await resp.json();
+            if (!resp.ok || data.error) {
+              showError(data.error || "请求失败，请稍后重试。");
+              return;
+            }
+            showResult(data.reply);
+          } catch (err) {
+            showError("网络错误，无法连接 AI 服务。请确认服务已启动。");
+          }
+        }
+
+        btn.addEventListener("click", askAI);
+        input.addEventListener("keydown", function (e) {
+          if (e.key === "Enter") askAI();
+        });
+      })();
+    </script>
 
     <!-- FOOTER -->
     <footer class="footer">
