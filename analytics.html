@@ -68,7 +68,10 @@
 
     <!-- AI CHAT WIDGET (floating) -->
     <div class="chat-widget" id="chatWidget">
-      <button class="chat-widget__fab" id="chatFab" aria-label="AI 助手">💬</button>
+      <div class="chat-widget__anchor" id="chatAnchor">
+        <div class="chat-widget__tooltip" id="chatTooltip">不知道吃什么？</div>
+        <button class="chat-widget__fab" id="chatFab" aria-label="AI 助手">💬</button>
+      </div>
       <div class="chat-widget__panel" id="chatPanel">
         <button class="chat-widget__close" id="chatClose" aria-label="关闭">✕</button>
         <div class="chat-widget__body" id="chatBody">
@@ -83,33 +86,41 @@
 
     <script>
       (function () {
-        var fab = document.getElementById("chatFab"),
+        var widget = document.getElementById("chatWidget"),
+          anchor = document.getElementById("chatAnchor"),
+          fab = document.getElementById("chatFab"),
           panel = document.getElementById("chatPanel"),
-          close = document.getElementById("chatClose"),
-          body = document.getElementById("chatBody"),
+          closeBtn = document.getElementById("chatClose"),
+          bodyEl = document.getElementById("chatBody"),
           input = document.getElementById("chatInput"),
-          send = document.getElementById("chatSend");
-        function openPanel() { panel.classList.add("chat-widget__panel--open"); fab.style.display = "none"; }
-        function closePanel() { panel.classList.remove("chat-widget__panel--open"); fab.style.display = "flex"; }
-        function cleanMarkdown(t) { return t.replace(/\*\*/g, "").replace(/^[ \t]*#+\s*/gm, "").replace(/^[ \t]*-\s+/gm, "").trim(); }
+          sendBtn = document.getElementById("chatSend"),
+          tooltip = document.getElementById("chatTooltip");
+        var tips = ["不知道吃什么？","有什么想吃的吗？","我能帮你做出选择","想吃低热量一点？","想找高蛋白餐品？","预算有限也能吃好"];
+        var tipIdx = 0, tipTimer, tipPaused = false;
+        var PHASE = 3000; // phase duration in ms
+        var tipPhase = 'in', tipPhaseStart = Date.now();
+        function transitionOut() { tipPhase = 'out'; tipPhaseStart = Date.now(); tooltip.className = "chat-widget__tooltip chat-widget__tooltip--out"; tipTimer = setTimeout(nextTip, PHASE); }
+        function showTooltip(m) { tooltip.textContent = m; tipPhase = 'in'; tipPhaseStart = Date.now(); tooltip.className = "chat-widget__tooltip chat-widget__tooltip--in"; tipTimer = setTimeout(transitionOut, PHASE); }
+        function nextTip() { if (tipPaused) return; tipIdx = (tipIdx + 1) % tips.length; showTooltip(tips[tipIdx]); }
+        function pauseTips() { tipPaused = true; clearTimeout(tipTimer); tipTimer = null; var e = Date.now() - tipPhaseStart; var r = Math.max(0, PHASE - e); tipPhaseStart = -r; }
+        function resumeTips() { tipPaused = false; var r = tipPhaseStart < 0 ? -tipPhaseStart : 0; if (r <= 0) { if (tipPhase === 'in') transitionOut(); else nextTip(); } else { tipPhaseStart = Date.now(); tipTimer = setTimeout(function () { if (tipPhase === 'in') transitionOut(); else nextTip(); }, r); } }
+        var dragging, dxStart, dyStart, fl, ft, hasMoved;
+        widget.style.left = "100px";
+        widget.style.top = "180px";
+        function setPos(x,y) { widget.style.left = x+"px"; widget.style.top = y+"px"; }
+        function onDragStart(e) { if (panel.classList.contains("chat-widget__panel--open")) return; e.preventDefault(); dragging = true; hasMoved = false; var p = e.touches ? e.touches[0] : e; dxStart = p.clientX; dyStart = p.clientY; fl = widget.offsetLeft; ft = widget.offsetTop; document.addEventListener("mousemove", onDragMove); document.addEventListener("mouseup", onDragEnd); document.addEventListener("touchmove", onDragMove, { passive: false }); document.addEventListener("touchend", onDragEnd); }
+        function onDragMove(e) { if (!dragging) return; var p = e.touches ? e.touches[0] : e; var dx = p.clientX - dxStart, dy = p.clientY - dyStart; if (Math.abs(dx) > 5 || Math.abs(dy) > 5) hasMoved = true; if (!hasMoved) return; e.preventDefault(); var nl = fl + dx, nt = ft + dy; nl = Math.max(0, Math.min(nl, window.innerWidth - 56)); nt = Math.max(0, Math.min(nt, window.innerHeight - 56)); setPos(nl, nt); }
+        function onDragEnd(e) { dragging = false; document.removeEventListener("mousemove", onDragMove); document.removeEventListener("mouseup", onDragEnd); document.removeEventListener("touchmove", onDragMove); document.removeEventListener("touchend", onDragEnd); if (!hasMoved) openPanel(); }
+        fab.addEventListener("mousedown", onDragStart); fab.addEventListener("touchstart", onDragStart, { passive: false });
+        function positionPanel() { var wr = widget.getBoundingClientRect(), pw = 360, ph = 480, gap = 16; var isLeft = wr.left + wr.width / 2 < window.innerWidth / 2; var pt = wr.top - ph - gap; if (pt < 10) pt = wr.bottom + gap; if (pt + ph > window.innerHeight - 10) pt = window.innerHeight - ph - 10; if (pt < 10) pt = 10; var pl; if (isLeft) { pl = wr.right + gap; if (pl + pw > window.innerWidth - 10) pl = wr.left - pw - gap; } else { pl = wr.left - pw - gap; if (pl < 10) pl = wr.right + gap; } pl = Math.max(10, Math.min(pl, window.innerWidth - pw - 10)); panel.style.left = pl + "px"; panel.style.top = pt + "px"; panel.style.right = "auto"; panel.style.bottom = "auto"; }
+        function openPanel() { positionPanel(); panel.classList.add("chat-widget__panel--open"); anchor.style.display = "none"; pauseTips(); }
+        function closePanelFn() { panel.classList.remove("chat-widget__panel--open"); anchor.style.display = "block"; resumeTips(); }
+        function cleanMarkdown(t) { return t.replace(/\*\*/g,"").replace(/^[ \t]*#+\s*/gm,"").replace(/^[ \t]*-\s+/gm,"").trim(); }
         function hidePlaceholder() { var p = document.getElementById("chatPlaceholder"); if (p) p.remove(); }
-        function appendMsg(t, c) { hidePlaceholder(); var d = document.createElement("div"); d.className = "chat-widget__msg " + c; d.textContent = t; body.appendChild(d); body.scrollTop = body.scrollHeight; }
-        async function askAI() {
-          var q = input.value.trim(); if (!q) return; input.value = "";
-          appendMsg(q, "chat-widget__msg--user");
-          appendMsg("正在分析...", "chat-widget__msg--loading");
-          try {
-            var r = await fetch("/api/recommend", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question: q }) });
-            var d = await r.json();
-            var l = body.querySelector(".chat-widget__msg--loading"); if (l) l.remove();
-            if (!r.ok || d.error) appendMsg(d.error || "请求失败", "chat-widget__msg--error");
-            else appendMsg(cleanMarkdown(d.reply), "chat-widget__msg--ai");
-          } catch (e) { var l = body.querySelector(".chat-widget__msg--loading"); if (l) l.remove(); appendMsg("网络错误，无法连接 AI 服务。", "chat-widget__msg--error"); }
-        }
-        fab.addEventListener("click", openPanel);
-        close.addEventListener("click", closePanel);
-        send.addEventListener("click", askAI);
-        input.addEventListener("keydown", function (e) { if (e.key === "Enter") askAI(); });
+        function appendMsg(t,c) { hidePlaceholder(); var d = document.createElement("div"); d.className = "chat-widget__msg "+c; d.textContent = t; bodyEl.appendChild(d); bodyEl.scrollTop = bodyEl.scrollHeight; }
+        async function askAI() { var q = input.value.trim(); if (!q) return; input.value = ""; appendMsg(q, "chat-widget__msg--user"); appendMsg("正在分析...", "chat-widget__msg--loading"); try { var r = await fetch("/api/recommend", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question: q }) }); var d = await r.json(); var l = bodyEl.querySelector(".chat-widget__msg--loading"); if (l) l.remove(); if (!r.ok || d.error) appendMsg(d.error || "请求失败", "chat-widget__msg--error"); else appendMsg(cleanMarkdown(d.reply), "chat-widget__msg--ai"); } catch (e) { var l = bodyEl.querySelector(".chat-widget__msg--loading"); if (l) l.remove(); appendMsg("网络错误，无法连接 AI 服务。", "chat-widget__msg--error"); } }
+        closeBtn.addEventListener("click", closePanelFn); sendBtn.addEventListener("click", askAI); input.addEventListener("keydown", function (e) { if (e.key === "Enter") askAI(); });
+        resumeTips();
       })();
     </script>
 
