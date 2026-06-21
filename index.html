@@ -138,6 +138,115 @@
     </section>
 
     <!-- ==============================
+     AI CHAT WIDGET (floating)
+    =============================== -->
+    <div class="chat-widget" id="chatWidget">
+      <button class="chat-widget__fab" id="chatFab" aria-label="AI 助手">
+        <span class="chat-widget__fab-icon">💬</span>
+      </button>
+      <div class="chat-widget__panel" id="chatPanel">
+        <button class="chat-widget__close" id="chatClose" aria-label="关闭">✕</button>
+        <div class="chat-widget__body" id="chatBody">
+          <div class="chat-widget__placeholder" id="chatPlaceholder">
+            告诉我你的需求，我帮你做选择。
+          </div>
+        </div>
+        <div class="chat-widget__input-row">
+          <input
+            type="text"
+            class="chat-widget__input"
+            id="chatInput"
+            placeholder="输入你的需求..."
+            autocomplete="off"
+          />
+          <button class="chat-widget__send" id="chatSend" aria-label="发送">发送</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        const fab = document.getElementById("chatFab");
+        const panel = document.getElementById("chatPanel");
+        const close = document.getElementById("chatClose");
+        const body = document.getElementById("chatBody");
+        const input = document.getElementById("chatInput");
+        const send = document.getElementById("chatSend");
+
+        function openPanel() {
+          panel.classList.add("chat-widget__panel--open");
+          fab.style.display = "none";
+        }
+
+        function closePanel() {
+          panel.classList.remove("chat-widget__panel--open");
+          fab.style.display = "flex";
+        }
+
+        function cleanMarkdown(text) {
+          return text
+            .replace(/\*\*/g, "")
+            .replace(/^[ \t]*#+\s*/gm, "")
+            .replace(/^[ \t]*-\s+/gm, "")
+            .trim();
+        }
+
+        function hidePlaceholder() {
+          const ph = document.getElementById("chatPlaceholder");
+          if (ph) ph.remove();
+        }
+
+        function appendMsg(text, cls) {
+          hidePlaceholder();
+          const div = document.createElement("div");
+          div.className = "chat-widget__msg " + cls;
+          div.textContent = text;
+          body.appendChild(div);
+          body.scrollTop = body.scrollHeight;
+        }
+
+        async function askAI() {
+          const question = input.value.trim();
+          if (!question) return;
+          input.value = "";
+
+          appendMsg(question, "chat-widget__msg--user");
+          appendMsg("正在分析...", "chat-widget__msg--loading");
+
+          try {
+            const resp = await fetch("/api/recommend", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ question }),
+            });
+            const data = await resp.json();
+
+            // remove loading msg
+            const loading = body.querySelector(".chat-widget__msg--loading");
+            if (loading) loading.remove();
+
+            if (!resp.ok || data.error) {
+              appendMsg(data.error || "请求失败", "chat-widget__msg--error");
+            } else {
+              appendMsg(cleanMarkdown(data.reply), "chat-widget__msg--ai");
+            }
+          } catch (err) {
+            const loading = body.querySelector(".chat-widget__msg--loading");
+            if (loading) loading.remove();
+            appendMsg("网络错误，无法连接 AI 服务。", "chat-widget__msg--error");
+          }
+        }
+
+        fab.addEventListener("click", openPanel);
+        close.addEventListener("click", closePanel);
+        send.addEventListener("click", askAI);
+        input.addEventListener("keydown", function (e) {
+          if (e.key === "Enter") askAI();
+        });
+      })();
+    </script>
+
+    <!-- ==============================
      FOOTER
     =============================== -->
     <footer class="footer">
