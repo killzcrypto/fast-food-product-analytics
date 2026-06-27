@@ -1,123 +1,47 @@
-# Fast Food Product Analytics (FFPA)
+# Fast Food Product Analytics
 
-> 快餐商品数据分析平台 — 纯前端数据看板
+一个快餐商品数据展示和 AI 推荐网站，做的目的是练习前端和后端开发，用来放在简历上。
 
-一个简洁高级的快餐商品数据分析网站，聚焦 **McDonald's、KFC、Burger King** 三大品牌的商品结构、价格、热量、蛋白质及促销策略分析。采用国外杂志风 + 数据看板的设计美学。
+项目展示了 McDonald's、KFC、Burger King 三个品牌的商品信息，包括价格、热量和蛋白质含量。数据是静态演示数据，不来自品牌官方，不代表真实价格。
 
----
+## 主要功能
 
-## 功能
+首页有品牌概览卡片、最近更新的新品展示、商品目录和图表分析。可以按品牌、品类和价格区间筛选商品。每个品牌有独立的详情页，支持查看全部商品或只看新品。
 
-- **品牌概览卡片** — 一键查看每个品牌的商品数、均价和覆盖品类
-- **商品目录** — 24 件示例商品，展示名称、品牌、品类、价格、热量、蛋白质、促销状态
-- **多维筛选** — 按品牌、品类、价格区间实时过滤商品卡片
-- **新品追踪模块** — 首页展示最近更新的 6 件新品，商品卡片显示 **New** 标签、上架日期及最后更新时间
-- **品牌详情页** — 每个品牌独立页面（mcdonalds.html / kfc.html / burgerking.html），支持 **All Products / New Products Only** 切换筛选
-- **图表分析**
-  - 商品品类分布（甜甜圈图）
-  - 各品牌平均价格（柱状图）
-  - 各品类平均热量（横向条形图）
-- **响应式布局** — 适配桌面、平板、手机三端
+右下角有一个悬浮的 AI 助手按钮。点击或者拖动按钮后弹出聊天窗口，输入自己的需求，比如想吃什么口味、预算多少、想要高蛋白还是低热量，AI 会根据 data.js 里现有的商品数据推荐合适的餐品。
 
-> ⚠️ **当前所有新品数据均为演示数据**，`isNew`、`releaseDate`、`sourceUrl`、`lastUpdated` 等字段均为静态占位值，不代表真实的上架时间或官方数据。
+## 用到的技术
 
----
+前端用的是 HTML、CSS 和原生 JavaScript，图表用了 Chart.js。后端用 Node.js 搭了一个 Express 服务，AI 接的是 DeepSeek 的 API，模型用的是 deepseek-v4-flash。API Key 通过 dotenv 从 .env 文件读取，不会写在前端代码里。
 
-## 技术栈
+整个项目没有用前端框架，图表库是从 CDN 加载的。
 
-| 层级 | 技术 |
-|------|------|
-| 结构 | HTML5 |
-| 样式 | CSS3（CSS Custom Properties / Grid / Flexbox） |
-| 逻辑 | Vanilla JavaScript（ES6+） |
-| 图表 | [Chart.js](https://www.chartjs.org/) 4.x（CDN 引入） |
-| 数据 | 静态 Mock 数据集（`data.js`） |
+## AI 推荐功能怎么用
 
-**零依赖 · 零后端 · 零框架 · 零 API Key**
+AI 推荐需要一个本地的 Node.js 服务。
 
----
+第一步，在项目目录下安装依赖。
 
-## 快速开始
+npm install
 
-1. 克隆或下载本项目
-2. 用 VS Code 打开项目文件夹
-3. 右键 `index.html` → **Open with Live Server**（需要安装 Live Server 插件）
-4. 浏览器自动打开，即可查看完整数据看板
+第二步，创建 .env 文件，写入你的 DeepSeek API Key。
 
-> 也可以直接双击 `index.html` 用浏览器打开（无需 Live Server，图表同样可用）。
+DEEPSEEK_API_KEY=你的真实key
 
----
+第三步，启动服务。
 
-## 项目结构
+npm start
 
-```
-website/
-├── index.html          # 首页（Hero、品牌概览、最新更新、商品目录、图表）
-├── mcdonalds.html      # McDonald's 品牌详情页
-├── kfc.html            # KFC 品牌详情页
-├── burgerking.html     # Burger King 品牌详情页
-├── style.css           # 全站样式（杂志风 + 数据看板）
-├── script.js           # 首页渲染逻辑、筛选功能、Chart.js 图表
-├── brand-page.js       # 品牌详情页共享脚本（新品筛选、商品列表）
-├── data.js             # 24 条示例快餐商品数据（含新品字段）
-└── README.md           # 项目说明文档
-```
+然后浏览器访问 http://localhost:3000，点击右下角的 AI 按钮就可以用了。
 
----
+如果只是想看看页面和数据，不需要 AI 功能的话，直接用浏览器打开 index.html 就行。
 
-## 新品追踪模块说明
+## 注意事项
 
-**当前为前端展示与字段预留阶段，未接入任何爬虫或 API。**
+.env 文件已经在 .gitignore 里排除了，不会上传到 GitHub。.env.example 是模板文件，可以上传，里面只写了 DEEPSEEK_API_KEY=your_api_key_here。真实的 API Key 只能放在本地的 .env 文件里。
 
-### 数据字段
+这是一个学习和简历展示项目，所有商品数据都是静态演示用的，不涉及商业用途。AI 推荐只会根据 data.js 里的现有商品来推荐，不会编造不存在的商品。
 
-每个商品新增以下字段（见 `data.js`）：
+## 后续计划
 
-| 字段 | 类型 | 说明 |
-|------|------|------|
-| `isNew` | Boolean | 是否新品 |
-| `releaseDate` | String | 上架日期（如 `"2025-06-15"`） |
-| `sourceUrl` | String | 数据来源链接（当前为 `"#"` 占位） |
-| `lastUpdated` | String | 最后更新时间（如 `"2025-06-20"`） |
-
-### 功能表现
-
-- **首页 "Latest Product Updates"** 模块：自动展示 `releaseDate` 最新的 6 件商品，每张卡片含 New 徽标、品牌、品类、上架日期及"查看品牌页"按钮
-- **商品卡片**：若 `isNew === true`，卡片标题旁显示 **New** 标签，底部显示上架日期和更新时间
-- **品牌详情页**：筛选区新增 **All Products / New Products Only** 下拉切换，选择 New Products Only 时仅展示该品牌新品
-
----
-
-## 后续可升级方向
-
-### 数据源升级
-
-- **手动维护** — 直接在 `data.js` 中更新新品数据
-- **第三方数据源** — 对接公开数据集或第三方 API
-- **官方接口** — 接入品牌官方商品 API（如有开放）
-- **合规爬虫** — 使用 Python 爬虫定期抓取公开的商品页面信息（需遵守 robots.txt 及相关法规）
-
-### 自动化方案
-
-- **Python 爬虫 + 定时任务** — 使用 Scrapy / BeautifulSoup 抓取商品信息，通过 GitHub Actions 或 Cron 定时更新
-- **Supabase / Airtable 数据库** — 将数据存储在在线数据库中，前端通过 API 动态获取，实现自动追踪新品
-- **数据对比** — 增加版本 diff 功能，自动高亮价格变动、新品上架、商品下架
-
-### 功能扩展
-
-- **接入真实 API** — 替换 `data.js` 为后端 REST / GraphQL 接口
-- **价格趋势图** — 增加时间维度，展示各商品历史价格走势
-- **搜索功能** — 增加商品名称模糊搜索框
-- **收藏 / 对比** — 允许用户收藏商品进行横向对比
-- **深色模式** — 增加 Dark Mode 切换
-- **多语言** — i18n 国际化（中 / 英）
-- **数据导出** — 导出筛选结果为 CSV / PDF
-- **部署 Cloudflare Pages** — 直接关联 GitHub 仓库一键部署
-- **营养成分详情** — 增加脂肪、碳水、钠含量等完整营养信息
-- **用户评论分析** — 接入社交媒体评论数据做舆情分析
-
----
-
-## License
-
-MIT — 仅供学习与演示使用。
+后面可能会把数据改成从数据库读取，或者加上用户登录和收藏功能。图表部分也需要接入真实的时间序列数据，目前只是占位。
